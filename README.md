@@ -35,8 +35,12 @@ Tek dosya: `elek.html`. İndirip tarayıcıda açman ya da kendi sitene yükleme
 
 Kökleri sözlükle değil kurallarla bulur. Çoğu zaman doğru gruplar ama ara sıra alakasız iki kelimeyi aynı sayabilir ya da bir türevi kaçırabilir. Son söz her zaman yazarındır.
 
+## Lisans
+
+[MIT](LICENSE). Elek'i herkes ücretsiz kullanabilir, değiştirebilir ve paylaşabilir; tek koşul, telif satırının (Gamze Güçkıran Chartrand Cossette, Lryiu) kopyalarda korunması.
+
 ---
 
-*In English:* Elek is a sieve for Turkish prose. It marks near repetitions (aware of Turkish suffixes), suffix echoes, sentences that open with the same word and filler phrases, with a rhythm strip of your sentences. It runs entirely in your browser; your text never leaves your device. The interface is in Turkish.
+*In English:* Elek is a sieve for Turkish prose. It marks near repetitions (aware of Turkish suffixes), suffix echoes, sentences that open with the same word and filler phrases, with a rhythm strip of your sentences. It runs entirely in your browser; your text never leaves your device. The interface is in Turkish. Released under the MIT License.
 
 Bir [Lryiu Labs](https://gamzeguckiran.com/apps.html) projesi · Gamze Güçkıran Chartrand Cossette
