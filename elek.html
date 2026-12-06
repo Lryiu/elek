@@ -232,6 +232,7 @@ textarea.ed-text::placeholder{color:var(--ink-3);font-style:italic}
 .cat .name{font-weight:500;font-size:15px;line-height:1.9}
 .cat .name span{font-family:var(--text);font-size:15.5px;padding:0 1px}
 .cat .count{font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;align-self:center;grid-row:span 2}
+.cat .name .swatch{opacity:.45;color:transparent;user-select:none}
 .cat .desc{font-size:13px;color:var(--ink-2);line-height:1.4}
 .cat[aria-pressed="false"]{opacity:.42}
 .cat[aria-pressed="false"] .name span{box-shadow:none;text-decoration:none;background:none}
@@ -440,22 +441,22 @@ dialog.info::backdrop{background:color-mix(in srgb,var(--paper) 55%,transparent)
     <div>
       <h2>Neleri işaretliyor</h2>
       <button class="cat" data-cat="t" aria-pressed="true">
-        <span class="name">Yakın tekrar <span class="m-t">kitap</span></span>
+        <span class="name">Yakın tekrar <span class="m-t swatch" aria-hidden="true" id="ex-t">xxxx</span></span>
         <span class="count" id="cnt-t">–</span>
-        <span class="desc">Aynı kök birbirine yakın geçiyor: kitap, kitabı, kitaplarından.</span>
+        <span class="desc" id="desc-t">Aynı kök, ekleri değişse de kısa aralıkla yeniden geliyor.</span>
       </button>
       <button class="cat" data-cat="y" aria-pressed="true">
-        <span class="name">Ek yankısı <span class="m-y">baktım</span></span>
+        <span class="name">Ek yankısı <span class="m-y swatch" aria-hidden="true" id="ex-y">xxxx</span></span>
         <span class="count" id="cnt-y">–</span>
         <span class="desc">Aynı ek ya da ses üst üste çalınıyor: -ıp zincirleri, aynı sesle biten cümleler.</span>
       </button>
       <button class="cat" data-cat="b" aria-pressed="true">
-        <span class="name">Cümle başı <span class="m-b">Bu</span></span>
+        <span class="name">Cümle başı <span class="m-b swatch" aria-hidden="true" id="ex-b">xxxx</span></span>
         <span class="count" id="cnt-b">–</span>
-        <span class="desc">Yakın cümleler aynı kelimeyle açılıyor: Bu… Bu… Bu…</span>
+        <span class="desc">Yakın cümleler aynı kelimeyle açılıyor.</span>
       </button>
       <button class="cat" data-cat="k" aria-pressed="true">
-        <span class="name">Kalıp ifade <span class="m-k">bir şekilde</span></span>
+        <span class="name">Kalıp ifade <span class="m-k swatch" aria-hidden="true" id="ex-k">xxxx</span></span>
         <span class="count" id="cnt-k">–</span>
         <span class="desc">Dolgu kelimeleri ve yazıda birden çok kez geçen söz öbekleri.</span>
       </button>
@@ -932,7 +933,38 @@ function renderSide() {
     : res.roots.length
       ? res.roots.map(g => `<button class="root" data-stem="${esc(g.stem)}">${esc(g.label)} <b>${g.members.length}</b></button>`).join('')
       : '<p class="muted">Üç kez ya da daha çok geçen bir kök yok.</p>';
+  renderExamples(res);
   renderIgnored();
+}
+/* Yan paneldeki örnekler: senin metninden; yoksa yalnızca işaretin biçimi */
+const DESC_T = 'Aynı kök, ekleri değişse de kısa aralıkla yeniden geliyor.';
+function renderExamples(res) {
+  const ex = {}, low = w => w.toLocaleLowerCase('tr-TR');
+  let formsT = null;
+  if (res) {
+    let best = 0;
+    for (const g of res.groups.values()) {
+      const marked = g.members.filter(i => res.toks[i].t);
+      if (marked.length > best) {
+        best = marked.length; ex.t = g.label;
+        formsT = [...new Set(marked.map(i => low(res.toks[i].raw)))].slice(0, 3);
+      }
+    }
+    const c = [...res.clusters].sort((a, b) => b.members.length - a.members.length)[0];
+    if (c) ex.y = low(c.kind === 'family' ? res.toks[c.members[0]].raw : c.words[0]);
+    const b = [...res.starts.values()].sort((a, z) => z.members.length - a.members.length)[0];
+    if (b) ex.b = b.label;
+    const k = [...res.kalip.values()].sort((a, z) => z.occ.length - a.occ.length)[0];
+    if (k) ex.k = k.display;
+  }
+  CATS.forEach(cat => {
+    const el = $('ex-' + cat), w = ex[cat];
+    el.classList.toggle('swatch', !w);
+    el.textContent = w || 'xxxx';
+    if (w) el.removeAttribute('aria-hidden'); else el.setAttribute('aria-hidden', 'true');
+    el.title = w ? 'Metninden bir örnek' : 'Bu metinde yok';
+  });
+  $('desc-t').textContent = formsT ? `Aynı kök birbirine yakın geçiyor: ${formsT.join(', ')}.` : DESC_T;
 }
 function refresh(reveal) {
   compute();
